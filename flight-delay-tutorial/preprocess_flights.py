@@ -6,6 +6,8 @@ BTS On-Time 데이터 전처리(A 역할) + 이전 편 연결(B 역할)
   python preprocess_flights.py --input data/raw/T_ONTIME_REPORTING.csv
   # 전체 월 처리
   python preprocess_flights.py --input data/raw/원본.csv --full
+  # 월별 파일로 저장 (여러 달을 처리할 때 파일이 덮어써지지 않게 --tag 사용)
+  python preprocess_flights.py --input data/raw/ontime_2026-01.csv --full --tag 2026-01
   # A가 준 정리 파일에 연결 컬럼만 적용
   python preprocess_flights.py --from-clean data/processed/flights_clean.parquet --full
 """
@@ -187,11 +189,12 @@ def main():
     p.add_argument("--full", action="store_true", help="전체 처리 (기본은 개발용 샘플)")
     p.add_argument("--end-date", default=None, help="샘플 마지막 날짜(미지정 시 첫날부터 3일)")
     p.add_argument("--outdir", default="data/processed")
+    p.add_argument("--tag", help="월 라벨(예: 2026-01). 지정하면 flights_linked_2026-01.parquet처럼 월별 파일로 저장")
     args = p.parse_args()
 
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
-    suffix = "" if args.full else "_sample"
+    suffix = f"_{args.tag}" if args.tag else ("" if args.full else "_sample")
 
     if args.from_clean:
         df = load_clean(args.from_clean)
