@@ -5,19 +5,39 @@
   H2a. 앞 편이 15분 이상 늦게 도착하면 다음 편이 15분 이상 늦게 출발할 확률이 더 높다.
   H2b. 예정 회전 여유시간이 길수록 앞 편의 지연이 덜 전파된다.
 
-입력: data/processed/flights_linked.parquet (preprocess_flights.py의 결과)
+입력: data/processed/flights_linked_YYYY-MM.parquet (run_all_months.py의 결과, 경로를 안 주면 2026-01)
 출력: 콘솔 결과 + figures/ 폴더의 그래프 2개
 '# %%'로 나뉜 셀 단위라서 VS Code나 Jupyter에서 셀별로 실행할 수 있다.
 """
 # %% 0. 설정
+import sys
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 import numpy as np
 import pandas as pd
 from scipy import stats
 
-DATA = Path("data/processed/flights_linked.parquet")
+
+def use_korean_font():
+    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다 (Windows: 맑은 고딕, Mac: AppleGothic)."""
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    for name in ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"):
+        if name in installed:
+            plt.rcParams["font.family"] = name
+            break
+    else:
+        print("한글 폰트를 찾지 못했다. 그래프의 한글이 깨질 수 있다.")
+    plt.rcParams["axes.unicode_minus"] = False   # 마이너스 기호 깨짐 방지
+
+
+use_korean_font()
+
+# 사용법: python hypothesis2.py [분석할 parquet 경로]  (생략하면 2026-01 파일)
+DATA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data/processed/flights_linked_2026-01.parquet")
+TAG = DATA.stem.replace("flights_linked", "").strip("_")   # 월별 파일이면 '2026-01' 같은 라벨
+SUFFIX = f"_{TAG}" if TAG else ""
 FIG = Path("figures")
 FIG.mkdir(exist_ok=True)
 
@@ -116,8 +136,8 @@ print((share * 100).round(1).to_string())
 # %% 7. 그래프 1: 앞 편 도착 지연에 따른 다음 편 출발 지연
 fig, ax = plt.subplots(figsize=(7, 4.5))
 edges = np.arange(-30, 125, 10)
-for name, mask, color in [("Turnaround < 60 min", v["sched_turnaround"] < 60, "tab:red"),
-                          ("Turnaround 90-240 min", v["sched_turnaround"] >= 90, "tab:blue")]:
+for name, mask, color in [("회전 60분 미만", v["sched_turnaround"] < 60, "tab:red"),
+                          ("회전 90~240분", v["sched_turnaround"] >= 90, "tab:blue")]:
     s = v[mask].copy()
     s["x"] = pd.cut(s["prev_arr_delay"].clip(-30, 120), edges, include_lowest=True)
     g = s.groupby("x", observed=True)["dep_delay"].agg(["median", "size"])
@@ -125,12 +145,12 @@ for name, mask, color in [("Turnaround < 60 min", v["sched_turnaround"] < 60, "t
     xs = [iv.mid for iv in g.index]
     ax.plot(xs, g["median"], marker="o", color=color, label=name)
 ax.axhline(0, color="gray", lw=0.8)
-ax.set_xlabel("Previous flight arrival delay (min, clipped to [-30, 120])")
-ax.set_ylabel("Median departure delay of next flight (min)")
-ax.set_title("Late arrivals pass on more delay when the turnaround is short")
+ax.set_xlabel("앞 편 도착 지연(분, -30~120분 범위로 자름)")
+ax.set_ylabel("다음 편 출발 지연 중앙값(분)")
+ax.set_title("회전 시간이 짧을수록 늦은 도착이 더 많이 전파된다")
 ax.legend()
 fig.tight_layout()
-fig.savefig(FIG / "h2_delay_propagation.png", dpi=150)
+fig.savefig(FIG / f"h2_delay_propagation{SUFFIX}.png", dpi=150)
 
 
 # %% 8. 그래프 2: 회전 여유시간별 전파 계수
@@ -139,14 +159,14 @@ x = np.arange(len(summary))
 axes[0].errorbar(x, summary["slope"], yerr=[summary["slope"] - summary["lo"], summary["hi"] - summary["slope"]],
                  fmt="o-", capsize=4)
 axes[0].set_xticks(x, summary.index)
-axes[0].set_xlabel("Scheduled turnaround (min)")
-axes[0].set_ylabel("Minutes of departure delay per minute of arrival delay")
-axes[0].set_title("Propagation coefficient (95% CI)")
+axes[0].set_xlabel("예정 회전 시간(분)")
+axes[0].set_ylabel("도착 지연 1분당 출발 지연(분)")
+axes[0].set_title("전파 계수 (95% 신뢰구간)")
 axes[1].bar(x, summary["late_rate"] * 100, color="tab:orange")
 axes[1].set_xticks(x, summary.index)
-axes[1].set_xlabel("Scheduled turnaround (min)")
-axes[1].set_ylabel("% of next flights departing 15+ min late")
-axes[1].set_title("When the previous flight arrived 15+ min late")
+axes[1].set_xlabel("예정 회전 시간(분)")
+axes[1].set_ylabel("다음 편이 15분 이상 늦게 출발한 비율(%)")
+axes[1].set_title("앞 편이 15분 이상 늦게 도착한 경우")
 fig.tight_layout()
-fig.savefig(FIG / "h2_turnaround_effect.png", dpi=150)
+fig.savefig(FIG / f"h2_turnaround_effect{SUFFIX}.png", dpi=150)
 print(f"\n그래프 저장: {FIG}/")

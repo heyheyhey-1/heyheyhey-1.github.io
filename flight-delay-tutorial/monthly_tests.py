@@ -15,12 +15,29 @@
 '# %%'로 나뉜 셀 단위라서 VS Code나 Jupyter에서 셀별로 실행할 수 있다.
 """
 # %% 0. 설정
+import textwrap
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 import numpy as np
 import pandas as pd
 from scipy import stats
+
+
+def use_korean_font():
+    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다 (Windows: 맑은 고딕, Mac: AppleGothic)."""
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    for name in ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"):
+        if name in installed:
+            plt.rcParams["font.family"] = name
+            break
+    else:
+        print("한글 폰트를 찾지 못했다. 그래프의 한글이 깨질 수 있다.")
+    plt.rcParams["axes.unicode_minus"] = False   # 마이너스 기호 깨짐 방지
+
+
+use_korean_font()
 
 PROCESSED = Path("data/processed")
 FIG = Path("figures")
@@ -265,15 +282,15 @@ for ax, (key, (name, kind, null)) in zip(axes.flat, SPEC.items()):
     se = np.array([c[key][1] for c in cores])
     vals, lo_m, hi_m = back(est, kind), back(est - Z * se, kind), back(est + Z * se, kind)
     mu, lo, hi, _, _ = random_effects(est, se)
-    ax.axhspan(back(lo, kind), back(hi, kind), color="tab:blue", alpha=0.15, label="Pooled 95% CI")
-    ax.axhline(back(mu, kind), color="tab:blue", lw=1.2, label="Pooled")
+    ax.axhspan(back(lo, kind), back(hi, kind), color="tab:blue", alpha=0.15, label="통합 95% 신뢰구간")
+    ax.axhline(back(mu, kind), color="tab:blue", lw=1.2, label="통합 추정치")
     ax.axhline(null, color="gray", ls="--", lw=0.8)
     ax.errorbar(x, vals, yerr=[vals - lo_m, hi_m - vals], fmt="o", color="black", capsize=3)
     ax.set_xticks(x, [m[5:] for m in months])
-    ax.set_xlabel("Month (2026)")
-    ax.set_title(key, fontsize=10)
+    ax.set_xlabel("월 (2026)")
+    ax.set_title(textwrap.fill(name, 22), fontsize=9)
 axes[0, 0].legend(fontsize=8)
-fig.suptitle("Monthly effect sizes (black, 95% CI) and pooled estimate (blue)", y=1.0)
+fig.suptitle("월별 효과크기(검정색, 95% 신뢰구간)와 통합 추정치(파랑)", y=1.0)
 fig.tight_layout()
 fig.savefig(FIG / "monthly_tests_forest.png", dpi=150)
 print("\n저장: monthly_tests.csv, pooled_results.csv, figures/monthly_tests_forest.png")

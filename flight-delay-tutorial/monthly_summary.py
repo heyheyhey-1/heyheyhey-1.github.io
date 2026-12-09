@@ -10,9 +10,25 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
+from matplotlib import font_manager
 import numpy as np
 import pandas as pd
 from scipy import stats
+
+
+def use_korean_font():
+    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다 (Windows: 맑은 고딕, Mac: AppleGothic)."""
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    for name in ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"):
+        if name in installed:
+            plt.rcParams["font.family"] = name
+            break
+    else:
+        print("한글 폰트를 찾지 못했다. 그래프의 한글이 깨질 수 있다.")
+    plt.rcParams["axes.unicode_minus"] = False   # 마이너스 기호 깨짐 방지
+
+
+use_korean_font()
 
 PROCESSED = Path("data/processed")
 FIG = Path("figures")
@@ -110,32 +126,32 @@ x = np.arange(len(summary))
 labels = summary.index
 
 axes[0, 0].bar(x, summary["cancel_rate"] * 100, color="tab:gray")
-axes[0, 0].set_title("Cancellation rate (%)")
+axes[0, 0].set_title("취소율(%)")
 
-axes[0, 1].plot(x, summary["dep_late_rate"] * 100, "o-", label="All flights")
-axes[0, 1].plot(x, summary["late_rate_morning(6-9h)"] * 100, "s--", label="Morning (6-9h)")
-axes[0, 1].plot(x, summary["late_rate_evening(18-22h)"] * 100, "^--", label="Evening (18-22h)")
-axes[0, 1].set_title("Share of flights departing 15+ min late (%)")
+axes[0, 1].plot(x, summary["dep_late_rate"] * 100, "o-", label="전체")
+axes[0, 1].plot(x, summary["late_rate_morning(6-9h)"] * 100, "s--", label="아침(6-9시)")
+axes[0, 1].plot(x, summary["late_rate_evening(18-22h)"] * 100, "^--", label="저녁(18-22시)")
+axes[0, 1].set_title("15분 이상 지연 출발 비율(%)")
 axes[0, 1].set_ylim(8, 52)
 axes[0, 1].legend(loc="upper left", ncol=3, fontsize=8)
 
-axes[1, 0].plot(x, summary["slope_turn_lt60"], "o-", label="Turnaround < 60 min")
-axes[1, 0].plot(x, summary["slope_turn_90_240"], "s-", label="Turnaround 90-240 min")
-axes[1, 0].set_title("Propagation coefficient (min per min)")
+axes[1, 0].plot(x, summary["slope_turn_lt60"], "o-", label="회전 60분 미만")
+axes[1, 0].plot(x, summary["slope_turn_90_240"], "s-", label="회전 90~240분")
+axes[1, 0].set_title("전파 계수(분/분)")
 axes[1, 0].legend()
 
-axes[1, 1].bar(x - 0.2, summary["late_aircraft_share"] * 100, 0.4, label="Late aircraft")
-axes[1, 1].bar(x + 0.2, summary["weather_share"] * 100, 0.4, label="Weather")
-axes[1, 1].set_title("Share of delay minutes by cause (%)")
+axes[1, 1].bar(x - 0.2, summary["late_aircraft_share"] * 100, 0.4, label="늦은 항공기")
+axes[1, 1].bar(x + 0.2, summary["weather_share"] * 100, 0.4, label="날씨")
+axes[1, 1].set_title("지연 사유별 지연 시간 비중(%)")
 axes[1, 1].set_ylim(0, 55)
 axes[1, 1].legend(loc="upper left")
 
 axes[2, 0].bar(x, summary["evening_morning_gap_pp"], color="tab:red")
-axes[2, 0].set_title("Evening minus morning late-departure rate (pp)")
+axes[2, 0].set_title("저녁-아침 지연 출발 비율 차이(%p)")
 
 axes[2, 1].bar(x, summary["gap_explained_by_inbound"] * 100, color="tab:purple")
 axes[2, 1].set_ylim(0, 100)
-axes[2, 1].set_title("Share of that gap explained by late inbound aircraft (%)")
+axes[2, 1].set_title("그 격차 중 늦은 앞 편이 설명하는 몫(%)")
 
 for ax in axes.flat:
     ax.set_xticks(x, labels)

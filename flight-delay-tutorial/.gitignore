@@ -1,1 +1,7 @@
+# 데이터 파일은 용량이 커서 GitHub에 올리지 않는다 (원본 CSV, 처리된 parquet)
 data/
+
+# 파이썬과 주피터가 만드는 임시 파일
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

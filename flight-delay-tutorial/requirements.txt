@@ -1,0 +1,8 @@
+# 이 프로젝트를 재현하는 데 필요한 라이브러리 (pip install -r requirements.txt)
+pandas>=2.0
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.5
+scikit-learn>=1.4
+pyarrow>=12
+jupyter
