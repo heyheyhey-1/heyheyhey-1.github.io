@@ -23,12 +23,24 @@ from scipy import stats
 
 
 def use_korean_font():
-    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다 (Windows: 맑은 고딕, Mac: AppleGothic)."""
-    installed = {f.name for f in font_manager.fontManager.ttflist}
-    for name in ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"):
-        if name in installed:
-            plt.rcParams["font.family"] = name
-            break
+    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다 (Windows: 맑은 고딕, Mac: AppleGothic).
+    Colab처럼 한글 폰트가 없는 환경에서는 나눔고딕을 자동으로 설치한다."""
+    import glob, os, subprocess, sys
+    names = ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR")
+
+    def find():
+        installed = {f.name for f in font_manager.fontManager.ttflist}
+        return next((n for n in names if n in installed), None)
+
+    found = find()
+    on_colab = "google.colab" in sys.modules or any(k.startswith("COLAB_") for k in os.environ)
+    if found is None and on_colab:       # python 파일을 !python 으로 돌려도 환경 변수로 Colab을 알아낸다
+        subprocess.run(["apt-get", "-qq", "-y", "install", "fonts-nanum"], check=False)
+        for path in glob.glob("/usr/share/fonts/truetype/nanum/*.ttf"):
+            font_manager.fontManager.addfont(path)
+        found = find()
+    if found:
+        plt.rcParams["font.family"] = found
     else:
         print("한글 폰트를 찾지 못했다. 그래프의 한글이 깨질 수 있다.")
     plt.rcParams["axes.unicode_minus"] = False   # 마이너스 기호 깨짐 방지
