@@ -4,14 +4,14 @@
 
 **[▶ 항공편 지연은 어떻게 번지는가: 연쇄 지연(Carryover Delay)의 데이터 분석](https://heyheyhey-1.github.io/flight-delay-tutorial/)**
 
-- 작성자: 이상민, 목주찬
+- 작성자: 20252843 이상민, 20252978 목주찬
 - 과목: 숭실대학교 21501755 AI and Data Analysis Practice 기말 튜토리얼
-- Markdown 설명과 Python 코드가 섞인 노트북: [`flight_delay_tutorial.ipynb`](flight-delay-tutorial/flight_delay_tutorial.ipynb) (위 링크는 이 노트북을 HTML로 내보낸 GitHub Pages)
+- Markdown 설명과 Python 코드가 섞인 노트북: [`flight_delay_tutorial.ipynb`](flight_delay_tutorial.ipynb) (위 링크는 이 노트북을 HTML로 내보낸 GitHub Pages)
 - 개별 스크립트(`preprocess_flights.py`, `hypothesis1.py`, `hypothesis2.py`, `monthly_tests.py`, `ml_model.py` 등)는 노트북의 코드와 같은 로직이며, 터미널에서 단계별로 실행할 때 쓴다.
 
 ## 🔁 재현 방법
 
-1. [BTS On-Time 페이지](https://www.transtats.bts.gov/ONTIME/)에서 분석할 달의 CSV를 내려받아 압축을 풀고 `flight-delay-tutorial/data/raw/` 에 넣습니다. (용량 때문에 `.gitignore`로 제외되어 GitHub에는 올라가지 않습니다.) 머신러닝은 **최소 5개월**, 월별 검정은 2개월 이상이 필요합니다.
+1. [BTS On-Time 페이지](https://www.transtats.bts.gov/Tables.asp?QO_VQ=EFD)에서 분석할 달의 CSV를 내려받아 압축을 풀고 `flight-delay-tutorial/data/raw/` 에 넣습니다. (용량 때문에 `.gitignore`로 제외되어 GitHub에는 올라가지 않습니다.) 머신러닝은 **최소 5개월**, 월별 검정은 2개월 이상이 필요합니다.
 2. `pip install -r requirements.txt`
 3. 노트북을 위에서부터 순서대로 실행하거나, 스크립트로 실행합니다.
 
