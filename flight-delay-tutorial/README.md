@@ -17,28 +17,8 @@
 미국 교통통계국(BTS) On-Time Performance 데이터를 월별 CSV로 받아 사용했다.
 다운로드: https://www.transtats.bts.gov/Tables.asp?QO_VQ=EFD (Reporting Carrier On-Time Performance)
 기체번호(TAIL_NUM)가 반드시 포함되어야 같은 기체의 앞 편을 연결할 수 있다.
-원본 CSV와 처리된 parquet은 용량이 커서 저장소에 올리지 않았다 (`data/` 폴더는 `.gitignore`로 제외).
-
-> ⚠️ `data/` 폴더가 저장소에 없으므로, 제출용 노트북(.ipynb)에도 위 다운로드 링크와 TAIL_NUM 요건을
-> 그대로 적어 둘 것 — 독자가 README 없이 노트북만 보고도 데이터를 재현할 수 있어야 한다.
-
-## 재현 방법
-
-```
-pip install -r requirements.txt
-# 1. data/raw/ 폴더를 만들고 2026년 1~6월 월별 CSV를 넣는다
-#    (파일 이름은 상관없다 — 월은 파일명이 아니라 데이터 안 날짜로 자동 인식하고,
-#     같은 달 CSV가 중복으로 들어 있어도 한 번만 처리된다)
-python run_all_months.py          # 월별 정리 + 이전 편 연결 -> data/processed/
-python monthly_summary.py         # 월별 지표 표와 그래프
-python monthly_tests.py           # 가설 1·2 월별 검정과 6개월 통합
-python hypothesis1.py             # 가설 1 상세 분석 (기본: 2026-01)
-python hypothesis2.py             # 가설 2 상세 분석 (기본: 2026-01)
-python ml_model.py                # 지연 예측 모델
-```
 
 다른 달을 분석하려면 `python hypothesis1.py data/processed/flights_linked_2026-06.parquet`처럼 경로를 준다.
-그래프의 한글은 Windows(맑은 고딕)나 Mac(AppleGothic)의 기본 글꼴을 사용한다.
 
 ## 파일 설명
 
