@@ -21,7 +21,7 @@ from scipy import stats
 
 
 def use_korean_font():
-    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다 (Windows: 맑은 고딕, Mac: AppleGothic)."""
+    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다."""
     installed = {f.name for f in font_manager.fontManager.ttflist}
     for name in ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"):
         if name in installed:
@@ -29,20 +29,20 @@ def use_korean_font():
             break
     else:
         print("한글 폰트를 찾지 못했다. 그래프의 한글이 깨질 수 있다.")
-    plt.rcParams["axes.unicode_minus"] = False   # 마이너스 기호 깨짐 방지
+    plt.rcParams["axes.unicode_minus"] = False   #기호 깨짐 방지
 
 
 use_korean_font()
 
-# 사용법: python hypothesis2.py [분석할 parquet 경로]  (생략하면 2026-01 파일)
+# 사용법: python hypothesis2.py [분석할 parquet 경로]
 DATA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data/processed/flights_linked_2026-01.parquet")
-TAG = DATA.stem.replace("flights_linked", "").strip("_")   # 월별 파일이면 '2026-01' 같은 라벨
+TAG = DATA.stem.replace("flights_linked", "").strip("_") 
 SUFFIX = f"_{TAG}" if TAG else ""
 FIG = Path("figures")
 FIG.mkdir(exist_ok=True)
 
-LATE = 15          # 지연 기준(분): BTS의 '지연' 정의와 같다
-MAX_TURN = 240     # 주분석에 쓰는 최대 예정 회전 여유시간(분). 이보다 길면 밤샘 주기로 보고 제외
+LATE = 15          # 지연 기준(분)
+MAX_TURN = 240     # 주분석에 쓰는 최대 예정 회전 여유시간(분)
 BINS = [0, 40, 50, 60, 90, 120, MAX_TURN + 1]
 LABELS = ["<40", "40-50", "50-60", "60-90", "90-120", "120-240"]
 
@@ -51,7 +51,7 @@ LABELS = ["<40", "40-50", "50-60", "60-90", "90-120", "120-240"]
 df = pd.read_parquet(DATA)
 # 취소/회항편은 지연 값이 없으므로 운항편만 사용
 op = df[(df["cancelled"] == 0) & (df["diverted"] == 0)].copy()
-# 연결이 믿을 만하고(valid_link), 밤샘 주기가 아닌 연결만 분석
+#밤샘 주기가 아닌 연결만 분석
 v = op[op["valid_link"] & (op["sched_turnaround"] <= MAX_TURN)].copy()
 v["prev_late"] = v["prev_arr_delay"] >= LATE
 v["dep_late"] = v["dep_delay"] >= LATE

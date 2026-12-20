@@ -26,7 +26,7 @@ from scipy import stats
 
 
 def use_korean_font():
-    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다 (Windows: 맑은 고딕, Mac: AppleGothic)."""
+    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다."""
     installed = {f.name for f in font_manager.fontManager.ttflist}
     for name in ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"):
         if name in installed:
@@ -34,7 +34,7 @@ def use_korean_font():
             break
     else:
         print("한글 폰트를 찾지 못했다. 그래프의 한글이 깨질 수 있다.")
-    plt.rcParams["axes.unicode_minus"] = False   # 마이너스 기호 깨짐 방지
+    plt.rcParams["axes.unicode_minus"] = False   #기호 깨짐 방지
 
 
 use_korean_font()
@@ -45,7 +45,7 @@ FIG.mkdir(exist_ok=True)
 
 LATE = 15                  # 지연 기준(분)
 MAX_TURN = 240             # 연쇄 분석에 쓰는 최대 예정 회전 여유시간(분)
-MORNING, EVENING = (6, 10), (18, 23)   # 예정 출발 시각(시) 구간: 아침 6-9시, 저녁 18-22시
+MORNING, EVENING = (6, 10), (18, 23) 
 TURN_BINS = [0, 40, 50, 60, 90, 120, MAX_TURN + 1]
 N_BOOT = 4000
 RNG = np.random.default_rng(42)
@@ -58,7 +58,7 @@ COLS = ["tail_num", "sched_dep_dt", "actual_dep_dt", "dep_delay", "cancelled", "
 def rr_ci(a, n1, c, n0):
     """위험비(노출군 a/n1 대 비노출군 c/n0)와 95% 신뢰구간"""
     rr = (a / n1) / (c / n0)
-    se = np.sqrt(1 / a - 1 / n1 + 1 / c - 1 / n0)       # ln(RR)의 표준오차
+    se = np.sqrt(1 / a - 1 / n1 + 1 / c - 1 / n0)   
     return rr, se
 
 
@@ -94,7 +94,7 @@ def explained_share_boot(cells):
     def explained(sm, plm, okm, se_, ple, oke):
         rate_m = sm * plm + (1 - sm) * okm
         rate_e = se_ * ple + (1 - se_) * oke
-        cf = ple * sm + oke * (1 - sm)          # 저녁의 앞 편 지연 비율을 아침 수준으로 맞췄을 때의 저녁 지연율
+        cf = ple * sm + oke * (1 - sm)         
         return 1 - (cf - rate_m) / (rate_e - rate_m)
 
     est = explained(*point(cells["m"]), *point(cells["e"]))
@@ -142,7 +142,7 @@ def month_tests(path):
     op["late"] = op["dep_delay"] >= LATE
     row, core, tables = {"month": label}, {}, {}
 
-    # ---- 가설 1a: 저녁 vs 아침 ----
+    #가설 1a: 저녁 vs 아침
     m = op[(op["hour"] >= MORNING[0]) & (op["hour"] < MORNING[1])]
     e = op[(op["hour"] >= EVENING[0]) & (op["hour"] < EVENING[1])]
     a, n1, c, n0 = int(e["late"].sum()), len(e), int(m["late"].sum()), len(m)
@@ -155,14 +155,14 @@ def month_tests(path):
     core["h1a_rr"], core["h1a_rd_pp"] = (np.log(rr), se_ln), (rd * 100, se_rd * 100)
     tables["h1a"] = (a, n1, c, n0)
 
-    # ---- 가설 1b: 기체의 그날 운항 순서가 뒤일수록 지연이 큰가 ----
+    #가설 1b: 기체의 그날 운항 순서가 뒤일수록 지연이 큰가
     op = op.sort_values(["tail_num", "actual_dep_dt"])
     op["leg"] = op.groupby(["tail_num", op["sched_dep_dt"].dt.normalize()]).cumcount() + 1
     rho, p_rho = stats.spearmanr(op["leg"], op["dep_delay"])
     row.update({"h1b_rho": rho, "h1b_p": p_rho})
     core["h1b_rho"] = rho_z(rho, len(op))
 
-    # ---- 가설 1c와 2: 연결이 확인된 편 ----
+    #가설 1c와 2: 연결이 확인된 편
     v = op[op["valid_link"] & (op["sched_turnaround"] <= MAX_TURN)].copy()
     v["prev_late"] = v["prev_arr_delay"] >= LATE
 
@@ -176,7 +176,7 @@ def month_tests(path):
     row.update({"h1c_gap_pp": (rates["e"] - rates["m"]) * 100, "h1c_explained": share})
     core["h1c_explained"] = (share, share_se)
 
-    # ---- 가설 2a: 앞 편이 늦으면 다음 편도 늦는가 ----
+    #가설 2a: 앞 편이 늦으면 다음 편도 늦는가
     late_g, ok_g = v[v["prev_late"]], v[~v["prev_late"]]
     a, n1, c, n0 = int(late_g["late"].sum()), len(late_g), int(ok_g["late"].sum()), len(ok_g)
     rr, se_ln = rr_ci(a, n1, c, n0)
@@ -189,8 +189,8 @@ def month_tests(path):
     core["h2a_rr"], core["h2a_rho"] = (np.log(rr), se_ln), rho_z(rho2, len(v))
     tables["h2a"] = (a, n1, c, n0)
 
-    # ---- 가설 2b: 회전 여유시간이 길수록 덜 전파되는가 ----
-    arrived_late = v[v["prev_arr_delay"] > 0]       # 앞 편이 일찍 도착한 경우는 영향이 없으므로 제외
+    #가설 2b: 회전 여유시간이 길수록 덜 전파되는가
+    arrived_late = v[v["prev_arr_delay"] > 0]      
 
     def slope(mask):
         """앞 편 도착 지연 1분당 다음 편 출발 지연(분) = 전파 계수와 표준오차"""
@@ -232,7 +232,6 @@ print(monthly[show].round(3).T.to_string())
 
 
 # %% 4. 메타분석으로 통합
-# (이름, 변환 종류, 귀무값(효과 없음), 설명)
 SPEC = {
     "h1a_rr": ("H1a 저녁/아침 지연 위험비", "log", 1.0),
     "h1a_rd_pp": ("H1a 저녁-아침 지연율 차이(%p)", "lin", 0.0),
@@ -257,13 +256,12 @@ for key, (name, kind, null) in SPEC.items():
     se = np.array([c[key][1] for c in cores])
     mu, lo, hi, tau, i2 = random_effects(est, se)
     lo_m, hi_m = back(est - Z * se, kind), back(est + Z * se, kind)
-    supports = int((lo_m > null).sum())           # 월별 신뢰구간이 효과 없음(귀무값)보다 확실히 큰 달의 수
+    supports = int((lo_m > null).sum())          
     pooled_rows.append({"지표": name, "통합 추정치": back(mu, kind), "95% 하한": back(lo, kind), "95% 상한": back(hi, kind),
                         "월별 최소": back(est.min(), kind), "월별 최대": back(est.max(), kind),
                         "I2(월 간 이질성)": i2, "효과 확인된 달": f"{supports}/{len(est)}"})
 pooled = pd.DataFrame(pooled_rows).set_index("지표")
 
-# Mantel-Haenszel 통합 위험비: 월을 층으로 두고 편 전체를 합친 값
 mh = {name: mantel_haenszel_rr([t[key] for t in all_tables]) for key, name in [("h1a", "H1a 저녁/아침 지연 위험비"), ("h2a", "H2a 앞 편 지연 시 다음 편 지연 위험비")]}
 for name, (rr, lo, hi) in mh.items():
     pooled.loc[name, ["MH 통합 위험비", "MH 하한", "MH 상한"]] = [rr, lo, hi]

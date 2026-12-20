@@ -11,7 +11,8 @@
 사용법: python hypothesis1.py [분석할 parquet 경로]
 '# %%'로 나뉜 셀 단위라서 VS Code나 Jupyter에서 셀별로 실행할 수 있다.
 """
-# %% 0. 설정
+
+# %%0. 설정
 import sys
 from pathlib import Path
 
@@ -31,18 +32,18 @@ def use_korean_font():
             break
     else:
         print("한글 폰트를 찾지 못했다. 그래프의 한글이 깨질 수 있다.")
-    plt.rcParams["axes.unicode_minus"] = False   # 마이너스 기호 깨짐 방지
+    plt.rcParams["axes.unicode_minus"] = False   
 
 
 use_korean_font()
 
 DATA = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("data/processed/flights_linked_2026-01.parquet")
-TAG = DATA.stem.replace("flights_linked", "").strip("_")   # 월별 파일이면 '2026-01' 같은 라벨
+TAG = DATA.stem.replace("flights_linked", "").strip("_")   
 SUFFIX = f"_{TAG}" if TAG else ""
 FIG = Path("figures")
 FIG.mkdir(exist_ok=True)
 
-LATE = 15          # 지연 기준(분): BTS의 '지연' 정의와 같다
+LATE = 15          # 지연 기준(분)
 MAX_TURN = 240     # '앞 편이 정시'를 판단할 때 쓰는 연결의 최대 예정 회전 여유시간(분)
 MORNING = (6, 10)  # 아침: 예정 출발 6시 이상 10시 미만
 EVENING = (18, 23) # 저녁: 예정 출발 18시 이상 23시 미만
@@ -76,7 +77,7 @@ table = np.array([[morning["dep_late"].sum(), (~morning["dep_late"]).sum()],
 chi2, p_chi, _, _ = stats.chi2_contingency(table)
 # 지연 분포가 심하게 치우쳐 있어 t-검정 대신 순위 기반 검정을 사용
 u, p_u = stats.mannwhitneyu(evening["dep_delay"], morning["dep_delay"], alternative="greater")
-effect = 2 * u / (len(evening) * len(morning)) - 1   # 순위 이연상관: -1~1, 클수록 효과가 큼
+effect = 2 * u / (len(evening) * len(morning)) - 1   # 순위 이연상관: -1~1
 
 print("\n[H1a] 15분 이상 지연 출발 비율")
 print(f"  아침(6-9시) {rate_m:.1%} (n={len(morning):,})  저녁(18-22시) {rate_e:.1%} (n={len(evening):,})")
@@ -95,7 +96,7 @@ print(by_block.round(3).to_string())
 print(f"  Kruskal-Wallis H={h:.0f}, p={p_h:.2e}")
 
 
-# %% 3. 보강 1: 특정 항공사 때문이 아닌가? (항공사별로 같은 방향인지)
+# %% 3. 보강 1: 특정 항공사 때문이 아닌지
 car = op.groupby("carrier").apply(lambda g: pd.Series({
     "n_morning": ((g["hour"] >= MORNING[0]) & (g["hour"] < MORNING[1])).sum(),
     "n_evening": ((g["hour"] >= EVENING[0]) & (g["hour"] < EVENING[1])).sum(),
