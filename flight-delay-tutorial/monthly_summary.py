@@ -17,7 +17,7 @@ from scipy import stats
 
 
 def use_korean_font():
-    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다 (Windows: 맑은 고딕, Mac: AppleGothic)."""
+    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다."""
     installed = {f.name for f in font_manager.fontManager.ttflist}
     for name in ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"):
         if name in installed:
@@ -25,7 +25,7 @@ def use_korean_font():
             break
     else:
         print("한글 폰트를 찾지 못했다. 그래프의 한글이 깨질 수 있다.")
-    plt.rcParams["axes.unicode_minus"] = False   # 마이너스 기호 깨짐 방지
+    plt.rcParams["axes.unicode_minus"] = False   #기호 깨짐 방지
 
 
 use_korean_font()
@@ -79,7 +79,7 @@ def month_metrics(path):
     share_m, _, _, rate_m = parts(is_m)
     _, e_late, e_ok, rate_e = parts(is_e)
     gap = rate_e - rate_m
-    gap_cf = e_late * share_m + e_ok * (1 - share_m) - rate_m   # 저녁의 앞 편 지연 비율을 아침 수준으로 맞췄을 때의 격차
+    gap_cf = e_late * share_m + e_ok * (1 - share_m) - rate_m  
     return {
         "month": label,
         "flights": len(df),
