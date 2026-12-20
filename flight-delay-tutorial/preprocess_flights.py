@@ -16,8 +16,6 @@ from pathlib import Path
 
 import pandas as pd
 
-# 새 형식(T_ONTIME_REPORTING.csv): 컬럼명이 FL_DATE, TAIL_NUM 같은 대문자 스네이크 형식.
-# 이 형식에는 편명(flight_num)과 거리(distance)가 없어서 빈 컬럼으로 채운다.
 RENAME_NEW = {
     "FL_DATE": "flight_date",
     "OP_UNIQUE_CARRIER": "carrier",
@@ -39,9 +37,6 @@ RENAME_NEW = {
     "SECURITY_DELAY": "security_delay",
     "LATE_AIRCRAFT_DELAY": "late_aircraft_delay",
 }
-
-# 기존 형식(On_Time_Reporting_Carrier_...csv): 원본 컬럼 -> 합의한 이름
-# (이 목록에 없는 컬럼은 읽지 않음: 메모리 절약 + 빈 마지막 컬럼 자동 제외)
 RENAME_OLD = {
     "FlightDate": "flight_date",
     "Reporting_Airline": "carrier",
@@ -49,10 +44,10 @@ RENAME_OLD = {
     "Flight_Number_Reporting_Airline": "flight_num",
     "Origin": "origin",
     "Dest": "dest",
-    "CRSDepTime": "crs_dep_time",   # hhmm, 변환 후 버림
-    "DepTime": "dep_time",          # hhmm, 검증용으로만 사용
-    "CRSArrTime": "crs_arr_time",   # hhmm, 변환 후 버림
-    "ArrTime": "arr_time",          # hhmm, 검증용으로만 사용
+    "CRSDepTime": "crs_dep_time",  
+    "DepTime": "dep_time",         
+    "CRSArrTime": "crs_arr_time",   
+    "ArrTime": "arr_time",         
     "DepDelay": "dep_delay",
     "ArrDelay": "arr_delay",
     "Cancelled": "cancelled",
@@ -75,8 +70,6 @@ CLEAN_COLS = [
 ]
 LINK_COLS = ["prev_arr_delay", "prev_dest", "prev_sched_arr_dt", "sched_turnaround", "valid_link"]
 DT_COLS = ["sched_dep_dt", "actual_dep_dt", "sched_arr_dt", "actual_arr_dt", "prev_sched_arr_dt"]
-
-# 예정 회전 여유시간(분)이 이 범위를 벗어나면 연결을 무효 처리 (시간대/데이터 오류 걸러내기)
 MIN_TURN_MIN, MAX_TURN_MIN = 0, 720
 
 
@@ -95,7 +88,6 @@ def read_raw(path):
     df = pd.read_csv(path, usecols=[c for c in rename if c in header],
                      dtype={tail_col: "string"}, low_memory=False).rename(columns=rename)
     df["flight_date"] = parse_flight_date(df["flight_date"])
-    # 없는 컬럼은 빈 값으로 채워 이후 코드가 같은 컬럼 구성을 가정할 수 있게 함
     if "flight_num" not in df:
         df["flight_num"] = pd.array([pd.NA] * len(df), dtype="Int64")
     if "distance" not in df:
@@ -118,16 +110,10 @@ def clean(df):
     dep_td = hhmm_to_timedelta(df["crs_dep_time"])
     arr_td = hhmm_to_timedelta(df["crs_arr_time"])
     df["sched_dep_dt"] = df["flight_date"] + dep_td
-    # 도착 시각이 출발 시각보다 이르면 자정을 넘긴 것이므로 +1일
     next_day = pd.to_timedelta((arr_td < dep_td).astype(int), unit="D")
     df["sched_arr_dt"] = df["flight_date"] + arr_td + next_day
-
-    # 실제 시각은 hhmm을 직접 파싱하지 않고 '예정 시각 + 지연(분)'으로 계산한다.
-    # 예정일 이후로 넘어간 출발(예: 2330 예정 -> 0030 출발)과 2400 표기를 한 번에 해결한다.
     df["actual_dep_dt"] = df["sched_dep_dt"] + pd.to_timedelta(df["dep_delay"], unit="m")
     df["actual_arr_dt"] = df["sched_arr_dt"] + pd.to_timedelta(df["arr_delay"], unit="m")
-
-    # 지연 사유 컬럼은 도착 지연 15분 이상인 편에만 값이 있다. 결측 = 원인 0이 아니라 '기록 대상 아님'
     df["delay_cause_applicable"] = df["arr_delay"] >= 15
     return df
 
@@ -146,15 +132,12 @@ def add_links(df):
     """B 역할: 같은 기체의 직전 운항편 정보를 붙인다. 취소/회항편은 체인에서 제외한다."""
     df = df.sort_values(["tail_num", "sched_dep_dt", "flight_num"]).reset_index(drop=True)
     op = df[(df["cancelled"] == 0) & (df["diverted"] == 0) & df["tail_num"].notna()].copy()
-    # 기체가 실제로 움직인 순서는 '실제 출발 시각' 기준이다 (기체 교체로 예정 순서와 어긋나는 경우 보정)
     op = op.sort_values(["tail_num", "actual_dep_dt", "flight_num"])
 
     g = op.groupby("tail_num", sort=False)
     op["prev_arr_delay"] = g["arr_delay"].shift(1)
     op["prev_dest"] = g["dest"].shift(1)
     op["prev_sched_arr_dt"] = g["sched_arr_dt"].shift(1)
-    # 직전 편 도착 공항 = 이번 편 출발 공항이므로 두 시각은 같은 시간대 -> 뺄셈이 안전하다.
-    # 회전 여유시간은 '예정' 기준 (실제 도착 기준으로 만들면 ML에서 데이터 누수)
     op["sched_turnaround"] = (op["sched_dep_dt"] - op["prev_sched_arr_dt"]).dt.total_seconds() / 60
     op["valid_link"] = (op["prev_dest"] == op["origin"]) & op["sched_turnaround"].between(MIN_TURN_MIN, MAX_TURN_MIN)
 
@@ -201,7 +184,6 @@ def main():
     else:
         raw = read_raw(args.input)
         if not args.full:
-            # 기본: 데이터의 첫날부터 3일. 월이 다른 파일을 써도 비지 않는다.
             end = pd.Timestamp(args.end_date) if args.end_date else raw["flight_date"].min() + pd.Timedelta(days=2)
             raw = raw[raw["flight_date"] <= end]
         df = clean(raw)
