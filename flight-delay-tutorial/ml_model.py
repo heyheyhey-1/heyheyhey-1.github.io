@@ -206,7 +206,7 @@ for label, cols, with_linear in CONFIGS:
 
 res = pd.DataFrame(results).set_index("모델")
 res.to_csv("ml_results.csv", encoding="utf-8-sig")
-print("\n[테스트 성능] (테스트 기간 지연 비율 %.1f%%, 아무렇게나 찍으면 AUC 0.5)" % (te["y"].mean() * 100))
+print("\n[테스트 성능] (테스트 기간 지연 비율 %.1f%%, 무작위 예측은 AUC 0.5)" % (te["y"].mean() * 100))
 print(res.round(3).to_string())
 auc = res["AUC"]
 print(f"앞 편 정보를 더하면 그래디언트 부스팅 AUC가 착륙 직후 기준 {auc[f'그래디언트 부스팅 ({MAIN})'] - auc['그래디언트 부스팅 (스케줄)']:+.3f}, "
@@ -270,7 +270,7 @@ axes[0].plot([0, 1], [0, 1], "k--", lw=0.8)
 axes[0].set(xlabel="거짓 양성 비율", ylabel="참 양성 비율(재현율)", title="ROC 곡선 (테스트 기간)")
 axes[0].legend(fontsize=7, loc="lower right")
 axes[1].axhline(te["y"].mean(), color="k", ls="--", lw=0.8)
-axes[1].set(xlabel="재현율", ylabel="정밀도", title="정밀도-재현율 곡선 (점선: 아무렇게나 찍은 수준)")
+axes[1].set(xlabel="재현율", ylabel="정밀도", title="정밀도-재현율 곡선")
 fig.tight_layout()
 fig.savefig(FIG / "ml_roc_pr.png", dpi=150)
 

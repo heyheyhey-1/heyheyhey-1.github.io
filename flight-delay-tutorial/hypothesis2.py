@@ -21,7 +21,7 @@ from scipy import stats
 
 
 def use_korean_font():
-    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다."""
+    """설치된 한글 폰트를 찾아 그래프 기본 글꼴로 지정한다 (Windows: 맑은 고딕, Mac: AppleGothic)."""
     installed = {f.name for f in font_manager.fontManager.ttflist}
     for name in ("Malgun Gothic", "AppleGothic", "NanumGothic", "Noto Sans CJK KR", "Noto Sans KR"):
         if name in installed:
