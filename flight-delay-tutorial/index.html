@@ -8221,7 +8221,8 @@ max       3,339.000
 <div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="c1"># H1c: 앞 편 연결이 확인된 편만 보고, 저녁-아침 격차를 두 요인으로 나눈다</span>
+<div class="highlight hl-python"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
+<span class="c1"># H1c: 앞 편 연결이 확인된 편만 보고, 저녁-아침 격차를 두 요인으로 나눈다</span>
 <span class="c1">#   (1) 앞 편이 늦게 도착한 편의 비율 차이   (2) 앞 편 상태가 같을 때의 지연율 차이</span>
 <span class="n">linked</span> <span class="o">=</span> <span class="n">op</span><span class="p">[</span><span class="s2">"valid_link"</span><span class="p">]</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">op</span><span class="p">[</span><span class="s2">"sched_turnaround"</span><span class="p">]</span> <span class="o">&lt;=</span> <span class="n">MAX_TURN</span><span class="p">)</span>
 <span class="n">is_m</span> <span class="o">=</span> <span class="p">(</span><span class="n">op</span><span class="p">[</span><span class="s2">"hour"</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">MORNING</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">op</span><span class="p">[</span><span class="s2">"hour"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">MORNING</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
@@ -8239,7 +8240,9 @@ max       3,339.000
 <span class="c1"># 반사실 계산: 저녁 편의 조건부 지연율은 그대로 두고, 앞 편이 늦게 도착한 비율만 아침 수준이라고 가정한다</span>
 <span class="n">cf</span> <span class="o">=</span> <span class="n">pe</span><span class="p">[</span><span class="s2">"앞 편 지연일 때 지연율"</span><span class="p">]</span> <span class="o">*</span> <span class="n">pm</span><span class="p">[</span><span class="s2">"앞 편 지연 비율"</span><span class="p">]</span> <span class="o">+</span> <span class="n">pe</span><span class="p">[</span><span class="s2">"앞 편 정시일 때 지연율"</span><span class="p">]</span> <span class="o">*</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">pm</span><span class="p">[</span><span class="s2">"앞 편 지연 비율"</span><span class="p">])</span>
 <span class="n">gap</span><span class="p">,</span> <span class="n">gap_cf</span> <span class="o">=</span> <span class="n">pe</span><span class="p">[</span><span class="s2">"전체 지연율"</span><span class="p">]</span> <span class="o">-</span> <span class="n">pm</span><span class="p">[</span><span class="s2">"전체 지연율"</span><span class="p">],</span> <span class="n">cf</span> <span class="o">-</span> <span class="n">pm</span><span class="p">[</span><span class="s2">"전체 지연율"</span><span class="p">]</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"아침"</span><span class="p">:</span> <span class="n">pm</span><span class="p">,</span> <span class="s2">"저녁"</span><span class="p">:</span> <span class="n">pe</span><span class="p">})</span><span class="o">.</span><span class="n">T</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">decomp</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"아침"</span><span class="p">:</span> <span class="n">pm</span><span class="p">,</span> <span class="s2">"저녁"</span><span class="p">:</span> <span class="n">pe</span><span class="p">})</span><span class="o">.</span><span class="n">T</span>
+<span class="n">decomp</span><span class="p">[</span><span class="s2">"편수"</span><span class="p">]</span> <span class="o">=</span> <span class="n">decomp</span><span class="p">[</span><span class="s2">"편수"</span><span class="p">]</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">decomp</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\n</span><span class="s2">격차 </span><span class="si">{</span><span class="n">gap</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%p -&gt; 저녁에도 앞 편 지연 비율이 아침 수준(</span><span class="si">{</span><span class="n">pm</span><span class="p">[</span><span class="s1">'앞 편 지연 비율'</span><span class="p">]</span><span class="si">:</span><span class="s2">.1%</span><span class="si">}</span><span class="s2">)이었다면 </span><span class="si">{</span><span class="n">gap_cf</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="mi">100</span><span class="si">:</span><span class="s2">.1f</span><span class="si">}</span><span class="s2">%p"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"격차의 약 </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">gap_cf</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">gap</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">가 '앞 편이 늦게 도착한 편이 저녁에 더 많아서'로 설명된다"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"연결이 확인된 편의 비율: 아침 </span><span class="si">{</span><span class="n">linked</span><span class="p">[</span><span class="n">is_m</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">, 저녁 </span><span class="si">{</span><span class="n">linked</span><span class="p">[</span><span class="n">is_e</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -8264,11 +8267,44 @@ max       3,339.000
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>편수</th>
+<th>앞 편 지연 비율</th>
+<th>앞 편 지연일 때 지연율</th>
+<th>앞 편 정시일 때 지연율</th>
+<th>전체 지연율</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>아침</th>
+<td>39322</td>
+<td>0.104</td>
+<td>0.625</td>
+<td>0.082</td>
+<td>0.139</td>
+</tr>
+<tr>
+<th>저녁</th>
+<td>85245</td>
+<td>0.237</td>
+<td>0.711</td>
+<td>0.116</td>
+<td>0.257</td>
+</tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>           편수  앞 편 지연 비율  앞 편 지연일 때 지연율  앞 편 정시일 때 지연율  전체 지연율
-아침 39,322.000      0.104          0.625          0.082   0.139
-저녁 85,245.000      0.237          0.711          0.116   0.257
-
+<pre>
 격차 11.8%p -&gt; 저녁에도 앞 편 지연 비율이 아침 수준(10.4%)이었다면 3.9%p
 격차의 약 67%가 '앞 편이 늦게 도착한 편이 저녁에 더 많아서'로 설명된다
 연결이 확인된 편의 비율: 아침 28%, 저녁 84%
@@ -8363,7 +8399,8 @@ max       3,339.000
 <div class="jp-InputPrompt jp-InputArea-prompt">In [13]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-python"><pre><span></span><span class="n">bins</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="n">MAX_TURN</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="s2">"&lt;40"</span><span class="p">,</span> <span class="s2">"40-50"</span><span class="p">,</span> <span class="s2">"50-60"</span><span class="p">,</span> <span class="s2">"60-90"</span><span class="p">,</span> <span class="s2">"90-120"</span><span class="p">,</span> <span class="s2">"120-240"</span><span class="p">]</span>
+<div class="highlight hl-python"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
+<span class="n">bins</span><span class="p">,</span> <span class="n">labels</span> <span class="o">=</span> <span class="p">[</span><span class="mi">0</span><span class="p">,</span> <span class="mi">40</span><span class="p">,</span> <span class="mi">50</span><span class="p">,</span> <span class="mi">60</span><span class="p">,</span> <span class="mi">90</span><span class="p">,</span> <span class="mi">120</span><span class="p">,</span> <span class="n">MAX_TURN</span> <span class="o">+</span> <span class="mi">1</span><span class="p">],</span> <span class="p">[</span><span class="s2">"&lt;40"</span><span class="p">,</span> <span class="s2">"40-50"</span><span class="p">,</span> <span class="s2">"50-60"</span><span class="p">,</span> <span class="s2">"60-90"</span><span class="p">,</span> <span class="s2">"90-120"</span><span class="p">,</span> <span class="s2">"120-240"</span><span class="p">]</span>
 <span class="n">v</span><span class="p">[</span><span class="s2">"turn_bin"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">v</span><span class="p">[</span><span class="s2">"sched_turnaround"</span><span class="p">],</span> <span class="n">bins</span><span class="o">=</span><span class="n">bins</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span> <span class="n">right</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 
@@ -8377,7 +8414,8 @@ max       3,339.000
 <span class="n">coef</span> <span class="o">=</span> <span class="n">arrived_late</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"turn_bin"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="n">propagation</span><span class="p">)</span>
 <span class="n">late_rate</span> <span class="o">=</span> <span class="n">v</span><span class="p">[</span><span class="n">v</span><span class="p">[</span><span class="s2">"prev_late"</span><span class="p">]]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"turn_bin"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">True</span><span class="p">)[</span><span class="s2">"dep_late"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span><span class="o">.</span><span class="n">rename</span><span class="p">(</span><span class="s2">"다음 편 지연 비율"</span><span class="p">)</span>
 <span class="n">coef</span> <span class="o">=</span> <span class="n">coef</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">late_rate</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">coef</span><span class="o">.</span><span class="n">to_string</span><span class="p">())</span>
+<span class="n">coef</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">name</span> <span class="o">=</span> <span class="s2">"예정 회전 시간(분)"</span>
+<span class="n">display</span><span class="p">(</span><span class="n">coef</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 
 <span class="n">groups</span> <span class="o">=</span> <span class="p">[</span><span class="n">g</span><span class="p">[</span><span class="s2">"dep_delay"</span><span class="p">]</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">()</span> <span class="k">for</span> <span class="n">_</span><span class="p">,</span> <span class="n">g</span> <span class="ow">in</span> <span class="n">v</span><span class="p">[</span><span class="n">v</span><span class="p">[</span><span class="s2">"prev_late"</span><span class="p">]]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"turn_bin"</span><span class="p">,</span> <span class="n">observed</span><span class="o">=</span><span class="kc">True</span><span class="p">)]</span>
 <span class="n">h</span><span class="p">,</span> <span class="n">p_h</span> <span class="o">=</span> <span class="n">stats</span><span class="o">.</span><span class="n">kruskal</span><span class="p">(</span><span class="o">*</span><span class="n">groups</span><span class="p">)</span>
@@ -8402,16 +8440,70 @@ max       3,339.000
 <div class="jp-OutputArea jp-Cell-outputArea">
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>          전파 계수    하한    상한  다음 편 지연 비율
-turn_bin                               
-&lt;40       1.061 1.044 1.078       0.930
-40-50     1.069 1.058 1.079       0.865
-50-60     1.118 1.105 1.132       0.830
-60-90     0.987 0.979 0.996       0.683
-90-120    0.802 0.782 0.823       0.438
-120-240   0.505 0.487 0.523       0.365
-</pre>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>전파 계수</th>
+<th>하한</th>
+<th>상한</th>
+<th>다음 편 지연 비율</th>
+</tr>
+<tr>
+<th>예정 회전 시간(분)</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>&lt;40</th>
+<td>1.061</td>
+<td>1.044</td>
+<td>1.078</td>
+<td>0.930</td>
+</tr>
+<tr>
+<th>40-50</th>
+<td>1.069</td>
+<td>1.058</td>
+<td>1.079</td>
+<td>0.865</td>
+</tr>
+<tr>
+<th>50-60</th>
+<td>1.118</td>
+<td>1.105</td>
+<td>1.132</td>
+<td>0.830</td>
+</tr>
+<tr>
+<th>60-90</th>
+<td>0.987</td>
+<td>0.979</td>
+<td>0.996</td>
+<td>0.683</td>
+</tr>
+<tr>
+<th>90-120</th>
+<td>0.802</td>
+<td>0.782</td>
+<td>0.823</td>
+<td>0.438</td>
+</tr>
+<tr>
+<th>120-240</th>
+<td>0.505</td>
+<td>0.487</td>
+<td>0.523</td>
+<td>0.365</td>
+</tr>
+</tbody>
+</table></div>
 </div>
 </div>
 <div class="jp-OutputArea-child">
@@ -9126,6 +9218,7 @@ Kruskal-Wallis (앞 편이 15분 이상 늦은 편의 출발 지연, 구간 간 
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-python"><pre><span></span><span class="c1"># 오류 분석: 어떤 편을 잘 못 맞히는가?</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">IPython.display</span><span class="w"> </span><span class="kn">import</span> <span class="n">display</span>
 <span class="n">thr</span> <span class="o">=</span> <span class="n">best_f1_threshold</span><span class="p">(</span><span class="n">va</span><span class="p">[</span><span class="s2">"y"</span><span class="p">],</span> <span class="n">models</span><span class="p">[</span><span class="n">main</span><span class="p">][</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">predict_proba</span><span class="p">(</span><span class="n">to_X</span><span class="p">(</span><span class="n">va</span><span class="p">,</span> <span class="n">cols</span><span class="p">))[:,</span> <span class="mi">1</span><span class="p">])</span>
 <span class="n">te</span> <span class="o">=</span> <span class="n">te</span><span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">p</span><span class="o">=</span><span class="n">probs</span><span class="p">[</span><span class="n">main</span><span class="p">],</span> <span class="n">pred</span><span class="o">=</span><span class="p">(</span><span class="n">probs</span><span class="p">[</span><span class="n">main</span><span class="p">]</span> <span class="o">&gt;=</span> <span class="n">thr</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">int</span><span class="p">))</span>
 <span class="n">te</span><span class="p">[</span><span class="s2">"시간대"</span><span class="p">]</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span><span class="n">te</span><span class="p">[</span><span class="s2">"hour"</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">9</span><span class="p">,</span> <span class="mi">17</span><span class="p">,</span> <span class="mi">24</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"새벽(0-5시)"</span><span class="p">,</span> <span class="s2">"아침(6-9시)"</span><span class="p">,</span> <span class="s2">"낮(10-17시)"</span><span class="p">,</span> <span class="s2">"저녁(18-23시)"</span><span class="p">])</span>
@@ -9134,7 +9227,7 @@ Kruskal-Wallis (앞 편이 15분 이상 늦은 편의 출발 지연, 구간 간 
     <span class="n">seg</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"편수"</span><span class="p">:</span> <span class="n">g</span><span class="o">.</span><span class="n">size</span><span class="p">(),</span> <span class="s2">"실제 지연 비율"</span><span class="p">:</span> <span class="n">g</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">(),</span>
                         <span class="s2">"재현율"</span><span class="p">:</span> <span class="n">g</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="p">((</span><span class="n">s</span><span class="p">[</span><span class="s2">"pred"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">)</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">1</span><span class="p">))</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">/</span> <span class="n">s</span><span class="p">[</span><span class="s2">"y"</span><span class="p">]</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span>
                         <span class="s2">"AUC"</span><span class="p">:</span> <span class="n">g</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="n">roc_auc_score</span><span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="s2">"y"</span><span class="p">],</span> <span class="n">s</span><span class="p">[</span><span class="s2">"p"</span><span class="p">]))})</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">title</span><span class="p">);</span> <span class="nb">print</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span><span class="o">.</span><span class="n">to_string</span><span class="p">(),</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="n">title</span><span class="p">);</span> <span class="n">display</span><span class="p">(</span><span class="n">seg</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -9148,26 +9241,108 @@ Kruskal-Wallis (앞 편이 15분 이상 늦은 편의 출발 지연, 구간 간 
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>앞 편 연결 여부별 (1=연결 있음)
-              편수  실제 지연 비율   재현율   AUC
-has_link                              
-0         326525     0.190 0.458 0.798
-1         873016     0.263 0.653 0.883 
-
 </pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>편수</th>
+<th>실제 지연 비율</th>
+<th>재현율</th>
+<th>AUC</th>
+</tr>
+<tr>
+<th>has_link</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>326525</td>
+<td>0.190</td>
+<td>0.458</td>
+<td>0.798</td>
+</tr>
+<tr>
+<th>1</th>
+<td>873016</td>
+<td>0.263</td>
+<td>0.653</td>
+<td>0.883</td>
+</tr>
+</tbody>
+</table></div>
 </div>
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>시간대별
-                편수  실제 지연 비율   재현율   AUC
-시간대                                     
-새벽(0-5시)     36607     0.083 0.104 0.640
-아침(6-9시)    321345     0.110 0.251 0.718
-낮(10-17시)   568575     0.269 0.646 0.880
-저녁(18-23시)  273014     0.367 0.700 0.882 
-
 </pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>편수</th>
+<th>실제 지연 비율</th>
+<th>재현율</th>
+<th>AUC</th>
+</tr>
+<tr>
+<th>시간대</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>새벽(0-5시)</th>
+<td>36607</td>
+<td>0.083</td>
+<td>0.104</td>
+<td>0.640</td>
+</tr>
+<tr>
+<th>아침(6-9시)</th>
+<td>321345</td>
+<td>0.110</td>
+<td>0.251</td>
+<td>0.718</td>
+</tr>
+<tr>
+<th>낮(10-17시)</th>
+<td>568575</td>
+<td>0.269</td>
+<td>0.646</td>
+<td>0.880</td>
+</tr>
+<tr>
+<th>저녁(18-23시)</th>
+<td>273014</td>
+<td>0.367</td>
+<td>0.700</td>
+<td>0.882</td>
+</tr>
+</tbody>
+</table></div>
 </div>
 </div>
 </div>
